@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "N96154221",
+ "email": "hagud65171@gmail.com",
+ "head": "2307601968aa05be66b00e1d444ed4ccabbfadcc",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "36e057678807d6027ad850683598a2c2d18f4eac0057a4c5fec5a77a5ef90b57",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+   "line": 58,
+   "exercise": "1.1",
+   "quote": "  val nextPc = Mux(io.redirect.valid, io.redirect.bits, io.pc_plus4)",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "The value of nextPc only depends on io.redirect.valid, if we replace it with io.commit then next_pc can't reflect program order when waiting or halting."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 78,
+   "exercise": "1.5",
+   "quote": "  for (i <- 0 until 4) {",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "If the operation is sb and addr=0x80000103 (offset=3), store_data=0x0A0B0C0D. The output at i=3 will produces addr=0x80000100, wstrb=0b1000, wdata[31:24]=0x0D.\nIf we replace the loop \"0 until 4\" to \"0 to 4\", it will throws IndexOutOfBoundsException and fail. Because \"0 to 4\" will be \"0, 1, 2, 3, 4\" not \"0, 1, 2, 3\"."
+  }
+ ],
+ "answered_at": "2026-12-18T21:25:11+0800"
+}
