@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "N96154221",
+ "email": "hagud65171@gmail.com",
+ "head": "690d77f885e4f157cd6db08f93017368b7e84416",
+ "base": "2307601968aa05be66b00e1d444ed4ccabbfadcc",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "18608c2e15867446d136683e756664fe5bd3989469d089f2c2126b6707632420",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+   "line": 174,
+   "exercise": "2.1",
+   "quote": "      Kind.Alu    -> writes(ResultSource.Alu),",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "writes(ResultSource.Alu) expands to alu.copy(rdWrite = true, rdSource = Some(ResultSource.Alu)), preserving the bootcamp ALU fields while asserting rdWrite. Writing alu.copy(rdSource = Some(ResultSource.Alu)) instead leaves rdWrite at its default false; since the datapath gates register writes on rd_write, every RV32I ALU instruction computes its result without updating rd, effectively becoming a no-op."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 153,
+   "exercise": "2.4",
+   "quote": "  val divisor_neg  = is_signed && divisor(31)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "divisor_neg decides whether the divisor must be treated as a negative signed number—true only for signed operations (DIV/REM, where is_signed is high) whose divisor MSB divisor(31) is 1, and forced false for unsigned operations (DIVU/REMU). Its value matters only in the single DivState.Setup cycle (cycle 1, immediately after io.req.fire), when divisor still holds the raw operand and when(state === DivState.Setup) is active; in all other states (Idle, Iterate, Finish) its value is ignored. Inside that Setup block, two signals read divisor_neg: divisor (to replace a negative divisor with its two's-complement magnitude 0.U - divisor) and negate_result (via dividend_neg =/= divisor_neg to record whether a DIV quotient must be negated in Finish)."
+  }
+ ],
+ "answered_at": "2026-12-19T23:48:59+0800"
+}
