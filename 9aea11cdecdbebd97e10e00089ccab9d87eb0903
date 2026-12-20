@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "N96154221",
+ "email": "hagud65171@gmail.com",
+ "head": "9aea11cdecdbebd97e10e00089ccab9d87eb0903",
+ "base": "f12c2280c3ab492e363689d3ce0410edf3b7b160",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "ceb9462187294416da8197a66c73b71b987695c52f3207ce8883ddb58349593e",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+   "line": 77,
+   "exercise": "4.2",
+   "quote": "  val depEx  = reads(io.ex)",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "We can't replace \"reads(io.ex)\" with \"reads(io.ex) && io.ex.late\". First, folding io.ex.late into depEx (reads(io.ex) && io.ex.late) would still work for Forward, but it would break Stall (which has no forwarding and must stall on non-late EX producers such as ALU/Mul/Div/Link instructions) and EarlyBranch (where an early branch/jalr in ID needs its operands before EX writes EX/MEM), causing missed hazards and wrong operand reads. Second, replacing reads(io.ex) with a raw register match like io.id.rs1 === io.ex.rd || io.id.rs2 === io.ex.rd would drop the valid, writes, rd =/= 0.U, and uses_rs1/uses_rs2 guards, causing spurious stalls on bubbles, x0, stores/branches, or immediate bits in unused register fields and failing HazardSpec's exact stall counts."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 88,
+   "exercise": "4.8",
+   "quote": "  keep      := resp.valid && !flush && dropping === 0.U",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "keep := resp.valid && !flush && dropping === 0.U ensures only valid responses on the current path enter queue. Omitting dropping === 0.U (resp.valid && !flush) fails whenever memory latency is at least 1 cycle: responses to already-accepted wrong-path requests arrive in later cycles when flush is low again, so they would be enqueued and tagged with the new redirect expected_pc, corrupting the instruction stream. Conversely, omitting !flush (resp.valid && dropping === 0.U) fails on the redirect cycle itself, because the register dropping can still be 0 when a wrong-path response arrives in that same cycle, causing keep to falsely assert for a response that must be dropped."
+  }
+ ],
+ "answered_at": "2026-12-20T19:33:59+0800"
+}
