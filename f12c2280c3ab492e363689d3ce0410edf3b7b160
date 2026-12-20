@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "N96154221",
+ "email": "hagud65171@gmail.com",
+ "head": "f12c2280c3ab492e363689d3ce0410edf3b7b160",
+ "base": "690d77f885e4f157cd6db08f93017368b7e84416",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "5a751acee461804435b5a237057455b9eaf8466d1d0730a9f5c9f82f0bfc9a0b",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 387,
+   "exercise": "3.2",
+   "quote": "    mstatus_mpie := true.B",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Changing \"mstatus_mpie := true.B\" to \"mstatus_mpie := false.B\" violates the specification: any subsequent csrr mstatus would read MPIE (bit 7) as 0 instead of 1, failing CSR unit tests and co-simulation against the golden model. Moreover, a second mret without an intervening trap would erroneously clear MIE to 0, leaving interrupts disabled."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 325,
+   "exercise": "3.8",
+   "quote": "      c.ecall             -> RaisedException(Trap.EcallM.U(5.W), 0.U(32.W)),",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "ecall must write 0 to mtval (unlike ebreak/fetch_fault, which record c.pc, or illegal, which records c.inst) and raise M-mode environment call (Trap.EcallM, code 11, since this hart only implements M-mode). Writing c.pc or c.inst in place of 0.U(32.W)—an easy mistake given the neighboring rows—would put the instruction's PC or encoding (0x00000073) into mtval and the retire record's tval, causing exception tests and co-simulation against the golden model to fail on every ecall."
+  }
+ ],
+ "answered_at": "2026-12-20T14:31:09+0800"
+}
