@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "N96154221",
+ "email": "hagud65171@gmail.com",
+ "head": "c35e9c807b3265db223b1d65faa606a917979bdf",
+ "base": "9aea11cdecdbebd97e10e00089ccab9d87eb0903",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "235336b9c4e7243a95bba76205d1ccdec7ef9c3172b0dc1bb2f3720d749d2c79",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+   "line": 67,
+   "exercise": "5.4",
+   "quote": "    when(fresh) {",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "when(fresh) decides the write enable of the kept register—whether kept captures the synchronous memory's io.data on the clock edge or holds its previously latched word. Its value matters both in cycle t + 1 (the cycle immediately after io.ar.fire), when fresh must be high to capture the one-cycle-valid io.data before it disappears, and in cycles t + 2 onward while waiting for wait states (count =/= 0) or RREADY = 0, when fresh must be low so kept is not overwritten with undefined io.data. The signal io.r.bits.data reads both kept (the register updated by this when block) and fresh itself through Mux(fresh, io.data, kept)."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 211,
+   "exercise": "5.7",
+   "quote": "  val fb_x    = h >> log2Ceil(Scale)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "val fb_x = h >> log2Ceil(Scale) computes the horizontal framebuffer pixel coordinate (h / 4, 0..159 across the visible 640 pixels) from the current screen column h, implementing the 4x horizontal scaling so that every 4 consecutive screen pixels map to one framebuffer pixel—and thereby determining both which 32-bit word in the row and which 4-bit nibble within that word to fetch. Its value matters on every tick cycle (the last core clock cycle of each pixel period, one pixel period before that pixel is driven on io.video.rgb), when when(tick) latches pixel_word and pixel_lane on the rising edge; on non-tick cycles its value is not sampled. Signals that read fb_x are fb_word (using fb_x >> log2Ceil(PixelsPerWord) to form the framebuffer word address) and pixel_lane (latching fb_x(log2Ceil(PixelsPerWord) - 1, 0) on tick)."
+  }
+ ],
+ "answered_at": "2026-12-21T02:12:38+0800"
+}
