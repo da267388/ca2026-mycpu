@@ -27,8 +27,8 @@
    "exercise": null,
    "quote": "    srai    t1, t1, 31",
    "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
-   "answer": "Following slli t1, a1, 30 (which moves bit 1 of the unsigned multiplier a1 into the sign bit, bit 31), srai t1, t1, 31 arithmetic-right-shifts by 31 to sign-extend that bit into a full 32-bit branchless mask: 0xFFFFFFFF (-1) if a1[1] == 1, or 0 if a1[1] == 0. This lets the later and t6, t1, t4 unconditionally select a0 << 1 or 0 without a conditional branch, while also filling a scheduling slot between slli t3, a1, 29 and srai t3, t3, 31 so the Stall pipeline has zero RAW stalls."
+   "answer": "Following slli t1, a1, 30 (which moves bit 1 of the unsigned multiplier a1 into the sign bit, bit 31), srai t1, t1, 31 arithmetic-right-shifts by 31 to sign-extend that bit into a full 32-bit branchless mask: 0xFFFFFFFF (-1) if a1[1] == 1, or 0 if a1[1] == 0. This lets the later and t6, t1, t4 unconditionally select a0 << 1 or 0 without a conditional branch, while also filling a scheduling slot between slli t3, a1, 29 and srai t3, t3, 31 so the Stall pipeline has zero RAW stalls.\nWithout it, simply deleting the line breaks correctness (t1 stays a1 << 30 with zeros in bits [29:0], corrupting and t6, t1, t4) and saves only 1 cycle on Forward/EarlyBranch—and 0 cycles on Stall, because srai t3, t3, 31 moves within distance 2 of slli t3, a1, 29 and incurs a 1-cycle RAW stall. Replacing this srai mask with a correct conditional branch (andi/beqz skipping slli t6, a0, 1) costs more cycles: whenever a1[1] == 0 (~50% of calls), skipping 1 instruction triggers a taken-branch flush of 1–3 cycles (including the extra T5 I-side wait), outweighing the single saved instruction."
   }
  ],
- "answered_at": "2026-12-21T17:43:07+0800"
+ "answered_at": "2026-12-21T17:50:16+0800"
 }
